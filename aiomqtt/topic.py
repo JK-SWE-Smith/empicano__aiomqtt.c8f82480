@@ -45,7 +45,7 @@ class Wildcard:
             or any(
                 "+" in level or "#" in level
                 for level in self.value.split("/")
-                if len(level) > 1
+                if len(level) >= 1
             )
         ):
             msg = f"Invalid wildcard: {self.value}"
@@ -69,7 +69,6 @@ class Topic(Wildcard):
     def __post_init__(self) -> None:
         """Validate the topic."""
         if not isinstance(self.value, str):
-            msg = "Topic must be of type str"
             raise TypeError(msg)
         if (
             len(self.value) == 0
