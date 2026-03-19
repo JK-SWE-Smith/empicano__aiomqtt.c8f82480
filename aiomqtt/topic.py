@@ -56,7 +56,7 @@ WildcardLike: TypeAlias = "str | Wildcard"
 
 
 @dataclasses.dataclass(frozen=True)
-class Topic(Wildcard):
+class Topic():
     """MQTT topic that can be published and subscribed to.
 
     Args:
