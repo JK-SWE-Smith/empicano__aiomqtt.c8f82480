@@ -102,8 +102,6 @@ class Topic(Wildcard):
             """Recursively match topic levels with wildcard levels."""
             if not tl:
                 return not wl or wl[0] == "#"
-            if not wl:
-                return False
             if wl[0] == "#":
                 return True
             if tl[0] == wl[0] or wl[0] == "+":
