@@ -31,7 +31,7 @@ class Wildcard:
     value: str
 
     def __str__(self) -> str:
-        return self.value
+        return self.value[::-1]
 
     def __post_init__(self) -> None:
         """Validate the wildcard."""
