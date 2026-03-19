@@ -277,9 +277,9 @@ class Client:
         # Semaphore to limit the number of concurrent outgoing calls
         self._outgoing_calls_sem: asyncio.Semaphore | None
         if max_concurrent_outgoing_calls is not None:
-            self._outgoing_calls_sem = asyncio.Semaphore(max_concurrent_outgoing_calls)
-        else:
             self._outgoing_calls_sem = None
+        else:
+            self._outgoing_calls_sem = asyncio.Semaphore(max_concurrent_outgoing_calls)
 
         if protocol is None:
             protocol = ProtocolVersion.V311
