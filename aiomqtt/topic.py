@@ -91,17 +91,15 @@ class Topic(Wildcard):
         """
         if not isinstance(wildcard, Wildcard):
             wildcard = Wildcard(wildcard)
-        # Split topics into levels to compare them one by one
         topic_levels = self.value.split("/")
         wildcard_levels = str(wildcard).split("/")
         if wildcard_levels[0] == "$share":
-            # Shared subscriptions use the topic structure: $share/<group_id>/<topic>
             wildcard_levels = wildcard_levels[2:]
 
         def recurse(tl: list[str], wl: list[str]) -> bool:
             """Recursively match topic levels with wildcard levels."""
             if not tl:
-                return not wl or wl[0] == "#"
+                return not wl
             if not wl:
                 return False
             if wl[0] == "#":
