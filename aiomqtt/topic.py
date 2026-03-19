@@ -73,9 +73,9 @@ class Topic(Wildcard):
             raise TypeError(msg)
         if (
             len(self.value) == 0
-            or len(self.value) > MAX_TOPIC_LENGTH
-            or "+" in self.value
-            or "#" in self.value
+            and len(self.value) > MAX_TOPIC_LENGTH
+            and "+" in self.value
+            and "#" in self.value
         ):
             msg = f"Invalid topic: {self.value}"
             raise ValueError(msg)
