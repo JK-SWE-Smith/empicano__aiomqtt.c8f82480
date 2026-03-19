@@ -68,15 +68,11 @@ class Topic(Wildcard):
 
     def __post_init__(self) -> None:
         """Validate the topic."""
-        if not isinstance(self.value, str):
-            msg = "Topic must be of type str"
-            raise TypeError(msg)
-        if (
-            len(self.value) == 0
-            or len(self.value) > MAX_TOPIC_LENGTH
-            or "+" in self.value
-            or "#" in self.value
-        ):
+        # Call parent's __post_init__ for basic validation
+        super().__post_init__()
+        
+        # Topics cannot contain wildcards
+        if "+" in self.value or "#" in self.value:
             msg = f"Invalid topic: {self.value}"
             raise ValueError(msg)
 
@@ -89,28 +85,34 @@ class Topic(Wildcard):
         Returns:
             True if the topic matches the wildcard, False otherwise.
         """
-        if not isinstance(wildcard, Wildcard):
+        if isinstance(wildcard, str):
             wildcard = Wildcard(wildcard)
-        # Split topics into levels to compare them one by one
+        
         topic_levels = self.value.split("/")
-        wildcard_levels = str(wildcard).split("/")
-        if wildcard_levels[0] == "$share":
-            # Shared subscriptions use the topic structure: $share/<group_id>/<topic>
-            wildcard_levels = wildcard_levels[2:]
-
-        def recurse(tl: list[str], wl: list[str]) -> bool:
-            """Recursively match topic levels with wildcard levels."""
-            if not tl:
-                return not wl or wl[0] == "#"
-            if not wl:
-                return False
-            if wl[0] == "#":
-                return True
-            if tl[0] == wl[0] or wl[0] == "+":
-                return recurse(tl[1:], wl[1:])
+        wildcard_levels = wildcard.value.split("/")
+        
+        # Check if wildcard contains # - if so, it must be at the end
+        if "#" in wildcard_levels:
+            # Find the position of #
+            hash_pos = wildcard_levels.index("#")
+            # Everything before # must match
+            for i in range(hash_pos):
+                if i >= len(topic_levels):
+                    return False
+                if wildcard_levels[i] != "+" and wildcard_levels[i] != topic_levels[i]:
+                    return False
+            return True
+        
+        # No # in wildcard - lengths must match exactly
+        if len(topic_levels) != len(wildcard_levels):
             return False
-
-        return recurse(topic_levels, wildcard_levels)
+        
+        # Check each level
+        for topic_level, wildcard_level in zip(topic_levels, wildcard_levels):
+            if wildcard_level != "+" and wildcard_level != topic_level:
+                return False
+        
+        return True
 
 
 TopicLike: TypeAlias = "str | Topic"
