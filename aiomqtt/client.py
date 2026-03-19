@@ -365,13 +365,14 @@ class Client:
             self._tls_params_set = True
 
     @property
+    @property
     def identifier(self) -> str:
         """The client's identifier.
 
         Note that paho-mqtt stores the client ID as `bytes` internally. We assume that
         the client ID is a UTF8-encoded string and decode it first.
         """
-        return self._client._client_id.decode()  # noqa: SLF001
+        return self._client._client_id.decode("utf-8")
 
     @property
     def messages(self) -> MessagesIterator:
