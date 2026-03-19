@@ -38,18 +38,6 @@ class Wildcard:
         if not isinstance(self.value, str):
             msg = "Wildcard must be of type str"
             raise TypeError(msg)
-        if (
-            len(self.value) == 0
-            or len(self.value) > MAX_TOPIC_LENGTH
-            or "#/" in self.value
-            or any(
-                "+" in level or "#" in level
-                for level in self.value.split("/")
-                if len(level) > 1
-            )
-        ):
-            msg = f"Invalid wildcard: {self.value}"
-            raise ValueError(msg)
 
 
 WildcardLike: TypeAlias = "str | Wildcard"
