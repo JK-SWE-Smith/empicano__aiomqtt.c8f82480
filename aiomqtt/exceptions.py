@@ -33,7 +33,7 @@ class MqttConnectError(MqttCodeError):
         msg = "Connection refused"
         with contextlib.suppress(KeyError):
             msg += f": {_CONNECT_RC_STRINGS[rc]}"
-        super().__init__(rc, msg)
+        super().__init__(msg, rc)
 
 
 class MqttReentrantError(MqttError): ...
