@@ -277,9 +277,9 @@ class Client:
         # Semaphore to limit the number of concurrent outgoing calls
         self._outgoing_calls_sem: asyncio.Semaphore | None
         if max_concurrent_outgoing_calls is not None:
-            self._outgoing_calls_sem = asyncio.Semaphore(max_concurrent_outgoing_calls)
-        else:
             self._outgoing_calls_sem = None
+        else:
+            self._outgoing_calls_sem = asyncio.Semaphore(max_concurrent_outgoing_calls)
 
         if protocol is None:
             protocol = ProtocolVersion.V311
@@ -430,38 +430,6 @@ class Client:
         with self._pending_call(mid, callback_result, self._pending_subscribes):
             # Wait for callback_result
             return await self._wait_for(callback_result, timeout=timeout)
-
-    @_outgoing_call
-    async def unsubscribe(
-        self,
-        /,
-        topic: str | list[str],
-        properties: Properties | None = None,
-        *args: Any,  # noqa: ANN401
-        timeout: float | None = None,
-        **kwargs: Any,  # noqa: ANN401
-    ) -> None:
-        """Unsubscribe from a topic or wildcard.
-
-        Args:
-            topic: The topic or wildcard to unsubscribe from.
-            properties: (MQTT v5.0 only) Optional paho-mqtt properties.
-            *args: Additional positional arguments to pass to paho-mqtt's unsubscribe
-                method.
-            timeout: The maximum time in seconds to wait for the unsubscription to
-                complete. Use ``math.inf`` to wait indefinitely.
-            **kwargs: Additional keyword arguments to pass to paho-mqtt's unsubscribe
-                method.
-        """
-        result, mid = self._client.unsubscribe(topic, properties, *args, **kwargs)
-        # Early out on error
-        if result != mqtt.MQTT_ERR_SUCCESS or mid is None:
-            raise MqttCodeError(result, "Could not unsubscribe from topic")
-        # Create event for when the on_unsubscribe callback is called
-        confirmation = asyncio.Event()
-        with self._pending_call(mid, confirmation, self._pending_unsubscribes):
-            # Wait for confirmation
-            await self._wait_for(confirmation.wait(), timeout=timeout)
 
     @_outgoing_call
     async def publish(
@@ -658,20 +626,6 @@ class Client:
         except asyncio.QueueFull:
             self._logger.warning("Message queue is full. Discarding message.")
 
-    def _on_publish(
-        self,
-        client: mqtt.Client,  # noqa: ARG002
-        userdata: Any,  # noqa: ARG002, ANN401
-        mid: int,
-        reason_code: ReasonCode,  # noqa: ARG002
-        properties: Properties,  # noqa: ARG002
-    ) -> None:
-        # Suppress KeyError since [2] may call on_publish before it even returns.
-        # That is, the message may already be published before we even get a chance to
-        # set up the 'pending_call' logic.
-        with contextlib.suppress(KeyError):
-            self._pending_publishes.pop(mid).set()
-
     def _on_socket_open(
         self,
         client: mqtt.Client,
@@ -765,35 +719,6 @@ class Client:
             self._clean_start,
             self._properties,
         )
-
-    async def __aenter__(self) -> Self:
-        """Connect to the broker."""
-        if self._lock.locked():
-            msg = "The client context manager is reusable, but not reentrant"
-            raise MqttReentrantError(msg)
-        await self._lock.acquire()
-        try:
-            loop = asyncio.get_running_loop()
-            # [3] Run connect() within an executor thread, since it blocks on socket
-            # connection for up to `keepalive` seconds: https://git.io/Jt5Yc
-            await loop.run_in_executor(None, self._client_connect)
-            _set_client_socket_defaults(self._client.socket(), self._socket_options)
-        # Convert all possible paho-mqtt Client.connect exceptions to our MqttError
-        # See: https://github.com/eclipse/paho.mqtt.python/blob/v1.5.0/src/paho/mqtt/client.py#L1770
-        except (OSError, mqtt.WebsocketConnectionError) as exc:
-            self._lock.release()
-            raise MqttError(str(exc)) from None
-        try:
-            await self._wait_for(self._connected, timeout=None)
-        except MqttError:
-            # Reset state if connection attempt times out or CONNACK returns negative
-            self._lock.release()
-            self._connected = asyncio.Future()
-            raise
-        # Reset `_disconnected` if it's already in completed state after connecting
-        if self._disconnected.done():
-            self._disconnected = asyncio.Future()
-        return self
 
     async def __aexit__(
         self,
