@@ -36,7 +36,6 @@ class Wildcard:
     def __post_init__(self) -> None:
         """Validate the wildcard."""
         if not isinstance(self.value, str):
-            msg = "Wildcard must be of type str"
             raise TypeError(msg)
         if (
             len(self.value) == 0
