@@ -68,16 +68,10 @@ class Topic(Wildcard):
 
     def __post_init__(self) -> None:
         """Validate the topic."""
-        if not isinstance(self.value, str):
-            msg = "Topic must be of type str"
-            raise TypeError(msg)
-        if (
-            len(self.value) == 0
-            or len(self.value) > MAX_TOPIC_LENGTH
-            or "+" in self.value
-            or "#" in self.value
-        ):
-            msg = f"Invalid topic: {self.value}"
+        super().__post_init__()
+    
+        if "+" in self.value or "#" in self.value:
+            msg = f"Topic cannot contain wildcards: {self.value}"
             raise ValueError(msg)
 
     def matches(self, wildcard: WildcardLike) -> bool:
