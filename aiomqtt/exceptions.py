@@ -13,21 +13,24 @@ class MqttError(Exception):
 
 
 class MqttCodeError(MqttError):
-    def __init__(self, rc: int | ReasonCode | None, *args: Any) -> None:  # noqa: ANN401 # TODO(empicano): Refactor exceptions
-        super().__init__(*args)
-        self.rc = rc
 
-    def __str__(self) -> str:
+    def __init__(self, rc: (int | ReasonCode | None), *args: Any) ->None:
+        """TODO: Implement this function"""
+        self.rc = rc
+        self.msg = " " + " ".join(str(arg) for arg in args) if args else ""
+
+    def __str__(self) ->str:
+        """TODO: Implement this function"""
+        if self.rc is None:
+            return f"Mqtt error{self.msg}"
         if isinstance(self.rc, ReasonCode):
-            return f"[code:{self.rc.value}] {self.rc!s}"
-        if isinstance(self.rc, int):
-            return f"[code:{self.rc}] {mqtt.error_string(self.rc)}"
-        return f"[code:{self.rc}] {super().__str__()}"
+            return f"Mqtt error ({self.rc}): {self.rc.getName()}{self.msg}"
+        return f"Mqtt error ({self.rc}){self.msg}"
 
 
 class MqttConnectError(MqttCodeError):
     def __init__(self, rc: int | ReasonCode) -> None:
-        if isinstance(rc, ReasonCode):
+        if not isinstance(rc, ReasonCode):
             super().__init__(rc)
             return
         msg = "Connection refused"
