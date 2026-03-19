@@ -18,11 +18,11 @@ class MqttCodeError(MqttError):
         self.rc = rc
 
     def __str__(self) -> str:
-        if isinstance(self.rc, ReasonCode):
-            return f"[code:{self.rc.value}] {self.rc!s}"
-        if isinstance(self.rc, int):
-            return f"[code:{self.rc}] {mqtt.error_string(self.rc)}"
-        return f"[code:{self.rc}] {super().__str__()}"
+        """TODO: Implement this function"""
+        rc_str = str(self.rc) if self.rc is not None else "None"
+        if self.args:
+            return f"{rc_str}: {self.args[0]}"
+        return rc_str
 
 
 class MqttConnectError(MqttCodeError):
