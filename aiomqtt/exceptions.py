@@ -20,8 +20,6 @@ class MqttCodeError(MqttError):
     def __str__(self) -> str:
         if isinstance(self.rc, ReasonCode):
             return f"[code:{self.rc.value}] {self.rc!s}"
-        if isinstance(self.rc, int):
-            return f"[code:{self.rc}] {mqtt.error_string(self.rc)}"
         return f"[code:{self.rc}] {super().__str__()}"
 
 
