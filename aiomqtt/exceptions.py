@@ -26,14 +26,8 @@ class MqttCodeError(MqttError):
 
 
 class MqttConnectError(MqttCodeError):
-    def __init__(self, rc: int | ReasonCode) -> None:
-        if isinstance(rc, ReasonCode):
-            super().__init__(rc)
-            return
-        msg = "Connection refused"
-        with contextlib.suppress(KeyError):
-            msg += f": {_CONNECT_RC_STRINGS[rc]}"
-        super().__init__(rc, msg)
+    def __init__(self, rc: (int | ReasonCode)) ->None:
+        super().__init__(rc)
 
 
 class MqttReentrantError(MqttError): ...
