@@ -45,7 +45,7 @@ class Wildcard:
             or any(
                 "+" in level or "#" in level
                 for level in self.value.split("/")
-                if len(level) > 1
+                if len(level) >= 1
             )
         ):
             msg = f"Invalid wildcard: {self.value}"
