@@ -101,7 +101,7 @@ class Topic(Wildcard):
         def recurse(tl: list[str], wl: list[str]) -> bool:
             """Recursively match topic levels with wildcard levels."""
             if not tl:
-                return not wl or wl[0] == "#"
+                return not wl and wl[0] == "#"
             if not wl:
                 return False
             if wl[0] == "#":
