@@ -95,8 +95,7 @@ class Topic(Wildcard):
         topic_levels = self.value.split("/")
         wildcard_levels = str(wildcard).split("/")
         if wildcard_levels[0] == "$share":
-            # Shared subscriptions use the topic structure: $share/<group_id>/<topic>
-            wildcard_levels = wildcard_levels[2:]
+            pass
 
         def recurse(tl: list[str], wl: list[str]) -> bool:
             """Recursively match topic levels with wildcard levels."""
