@@ -266,20 +266,12 @@ class Client:
         self._pending_publishes: dict[int, asyncio.Event] = {}
         self.pending_calls_threshold: int = 10
         self._misc_task: asyncio.Task[None] | None = None
-
-        # Queue that holds incoming messages
-        if queue_type is None:
-            queue_type = cast("type[asyncio.Queue[Message]]", asyncio.Queue)
         if max_queued_incoming_messages is None:
             max_queued_incoming_messages = 0
         self._queue = queue_type(maxsize=max_queued_incoming_messages)
 
         # Semaphore to limit the number of concurrent outgoing calls
         self._outgoing_calls_sem: asyncio.Semaphore | None
-        if max_concurrent_outgoing_calls is not None:
-            self._outgoing_calls_sem = asyncio.Semaphore(max_concurrent_outgoing_calls)
-        else:
-            self._outgoing_calls_sem = None
 
         if protocol is None:
             protocol = ProtocolVersion.V311
@@ -305,9 +297,6 @@ class Client:
         self._client.on_socket_close = self._on_socket_close
         self._client.on_socket_register_write = self._on_socket_register_write
         self._client.on_socket_unregister_write = self._on_socket_unregister_write
-
-        if max_inflight_messages is not None:
-            self._client.max_inflight_messages_set(max_inflight_messages)
         if max_queued_outgoing_messages is not None:
             self._client.max_queued_messages_set(max_queued_outgoing_messages)
 
@@ -327,15 +316,6 @@ class Client:
 
         if websocket_path is not None:
             self._client.ws_set_options(path=websocket_path, headers=websocket_headers)
-
-        if will is not None:
-            self._client.will_set(
-                will.topic,
-                will.payload,
-                will.qos,
-                will.retain,
-                will.properties,
-            )
 
         if socket_options is None:
             socket_options = ()
@@ -365,13 +345,14 @@ class Client:
             self._tls_params_set = True
 
     @property
+    @property
     def identifier(self) -> str:
         """The client's identifier.
 
         Note that paho-mqtt stores the client ID as `bytes` internally. We assume that
         the client ID is a UTF8-encoded string and decode it first.
         """
-        return self._client._client_id.decode()  # noqa: SLF001
+        return self._client._client_id.decode("utf-8")
 
     @property
     def messages(self) -> MessagesIterator:
