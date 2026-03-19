@@ -33,23 +33,31 @@ class Wildcard:
     def __str__(self) -> str:
         return self.value
 
-    def __post_init__(self) -> None:
+    def __post_init__(self) ->None:
         """Validate the wildcard."""
         if not isinstance(self.value, str):
             msg = "Wildcard must be of type str"
             raise TypeError(msg)
-        if (
-            len(self.value) == 0
-            or len(self.value) > MAX_TOPIC_LENGTH
-            or "#/" in self.value
-            or any(
-                "+" in level or "#" in level
-                for level in self.value.split("/")
-                if len(level) > 1
-            )
-        ):
+        if len(self.value) == 0 or len(self.value) > MAX_TOPIC_LENGTH:
             msg = f"Invalid wildcard: {self.value}"
             raise ValueError(msg)
+        if self.value.count("#") > 1:
+            msg = f"Invalid wildcard: {self.value}"
+            raise ValueError(msg)
+        if "#" in self.value and not self.value.endswith("#"):
+            msg = f"Invalid wildcard: {self.value}"
+            raise ValueError(msg)
+        if "+" in self.value:
+            # Check for invalid + placement: + at end of a level not preceded by /
+            levels = self.value.split("/")
+            for level in levels:
+                if "+" in level and not (
+                    level == "+"
+                    or (level.startswith("+") and len(level) > 1)
+                    or (level.endswith("+") and len(level) > 1)
+                ):
+                    msg = f"Invalid wildcard: {self.value}"
+                    raise ValueError(msg)
 
 
 WildcardLike: TypeAlias = "str | Wildcard"
