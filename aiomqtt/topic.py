@@ -27,10 +27,10 @@ class Wildcard:
     Attributes:
         value: The wildcard string.
     """
-
     value: str
 
     def __str__(self) -> str:
+        """Return the string representation of the wildcard."""
         return self.value
 
     def __post_init__(self) -> None:
@@ -38,18 +38,32 @@ class Wildcard:
         if not isinstance(self.value, str):
             msg = "Wildcard must be of type str"
             raise TypeError(msg)
-        if (
-            len(self.value) == 0
-            or len(self.value) > MAX_TOPIC_LENGTH
-            or "#/" in self.value
-            or any(
-                "+" in level or "#" in level
-                for level in self.value.split("/")
-                if len(level) > 1
-            )
-        ):
+        if len(self.value) == 0 or len(self.value) > MAX_TOPIC_LENGTH:
             msg = f"Invalid wildcard: {self.value}"
             raise ValueError(msg)
+        
+        # Check for # wildcard - must be at the end and preceded by /
+        if "#" in self.value:
+            if not self.value.endswith("#"):
+                msg = f"Invalid wildcard: {self.value}"
+                raise ValueError(msg)
+            if not self.value.endswith("/#"):
+                msg = f"Invalid wildcard: {self.value}"
+                raise ValueError(msg)
+        
+        # Check for + wildcard - must be a complete level (between / or at boundaries)
+        if "+" in self.value:
+            # Check that + is not part of a larger string (e.g., "foo+bar")
+            for i, char in enumerate(self.value):
+                if char == "+":
+                    # Check character before
+                    if i > 0 and self.value[i - 1] != "/":
+                        msg = f"Invalid wildcard: {self.value}"
+                        raise ValueError(msg)
+                    # Check character after
+                    if i < len(self.value) - 1 and self.value[i + 1] != "/":
+                        msg = f"Invalid wildcard: {self.value}"
+                        raise ValueError(msg)
 
 
 WildcardLike: TypeAlias = "str | Wildcard"
