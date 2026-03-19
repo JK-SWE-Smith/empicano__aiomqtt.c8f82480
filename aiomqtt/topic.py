@@ -36,7 +36,6 @@ class Wildcard:
     def __post_init__(self) -> None:
         """Validate the wildcard."""
         if not isinstance(self.value, str):
-            msg = "Wildcard must be of type str"
             raise TypeError(msg)
         if (
             len(self.value) == 0
@@ -68,9 +67,6 @@ class Topic(Wildcard):
 
     def __post_init__(self) -> None:
         """Validate the topic."""
-        if not isinstance(self.value, str):
-            msg = "Topic must be of type str"
-            raise TypeError(msg)
         if (
             len(self.value) == 0
             or len(self.value) > MAX_TOPIC_LENGTH
